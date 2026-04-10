@@ -1,0 +1,326 @@
+:root {
+    --bg-color: #0b0f19;
+    --panel-bg: rgba(16, 24, 43, 0.65);
+    --panel-border: rgba(64, 112, 203, 0.3);
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.5);
+    --accent-secondary: #818cf8;
+    --alert: #fb7185;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-color);
+    background-image: 
+        radial-gradient(circle at 15% 50%, rgba(20, 30, 60, 0.8) 0%, transparent 50%),
+        radial-gradient(circle at 85% 30%, rgba(30, 20, 60, 0.6) 0%, transparent 50%);
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, .label, #utc-time {
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 0.05em;
+}
+
+.dashboard-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Glassmorphism Panels */
+.glass-panel {
+    background: var(--panel-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+/* Header */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 2rem;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    background-color: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.beep {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
+
+h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-main);
+    text-shadow: 0 0 10px rgba(255,255,255,0.1);
+}
+
+.clock {
+    font-size: 1.2rem;
+    color: var(--accent);
+    text-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* Grid Layout */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    min-height: 75vh;
+}
+
+.panel {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-title {
+    font-size: 1.1rem;
+    color: var(--accent-secondary);
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(129, 140, 248, 0.3);
+    padding-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.panel-title::before {
+    content: "■";
+    margin-right: 10px;
+    font-size: 0.8rem;
+    color: var(--accent);
+}
+
+/* Map Section */
+.map-panel {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+}
+
+.map-panel .panel-title {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    z-index: 1000;
+    margin: 0;
+    background: rgba(11, 15, 25, 0.8);
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border: 1px solid var(--panel-border);
+}
+
+#iss-map {
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
+    background: #0f172a;
+    z-index: 1;
+}
+
+.overlay-stats {
+    position: absolute;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 1000;
+    background: rgba(11, 15, 25, 0.85);
+    padding: 0.8rem 1.2rem;
+    border-radius: 6px;
+    border: 1px solid var(--panel-border);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: var(--accent);
+    backdrop-filter: blur(4px);
+}
+
+/* Sidebar */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Telemetry List */
+.data-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.data-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.data-list li:hover {
+    background: rgba(255, 255, 255, 0.06);
+    transform: translateX(4px);
+}
+
+.label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.value {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-main);
+    font-family: 'Orbitron', sans-serif;
+    text-shadow: 0 0 5px rgba(255,255,255,0.2);
+}
+
+/* Crew Manifest */
+.crew-panel {
+    flex-grow: 1;
+}
+
+.crew-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    overflow-y: auto;
+    max-height: 400px;
+    padding-right: 5px;
+}
+
+.crew-list-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.crew-list-container::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+}
+
+.crew-list-container::-webkit-scrollbar-thumb {
+    background: var(--panel-border);
+    border-radius: 4px;
+}
+
+.crew-member {
+    display: flex;
+    align-items: center;
+    padding: 0.8rem;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.3s ease;
+}
+
+.crew-member:hover {
+    background: rgba(56, 189, 248, 0.1);
+    border-color: rgba(56, 189, 248, 0.3);
+}
+
+.crew-avatar {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-right: 1rem;
+    font-size: 1.2rem;
+}
+
+.crew-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.crew-name {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.crew-nat {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.2rem;
+}
+
+/* Custom Leaflet Map styling for Dark Mode */
+.leaflet-layer,
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out,
+.leaflet-control-attribution {
+    filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+
+.iss-icon {
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.8));
+    transition: all 0.5s linear;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    #iss-map {
+        min-height: 400px;
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    h1 {
+        font-size: 1.2rem;
+    }
+}
