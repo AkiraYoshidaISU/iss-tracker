@@ -29,6 +29,14 @@ const nationalityMap = {
 // Map configuration
 let map, issMarker;
 
+// Animation logic
+let currentLat = null;
+let currentLng = null;
+let targetLat = null;
+let targetLng = null;
+let animationFrameId = null;
+let lastUpdateTime = 0;
+
 document.addEventListener("DOMContentLoaded", () => {
     initMap();
     startClock();
@@ -86,6 +94,23 @@ function initMap() {
     issMarker = L.marker([0, 0], { icon: issIcon }).addTo(map);
 }
 
+function animateMarker(timestamp) {
+    if (currentLat !== null && targetLat !== null) {
+        const elapsed = timestamp - lastUpdateTime;
+        const progress = Math.min(elapsed / LOCATION_POLL_RATE, 1);
+
+        const lat = currentLat + (targetLat - currentLat) * progress;
+        const lng = currentLng + (targetLng - currentLng) * progress;
+
+        issMarker.setLatLng([lat, lng]);
+        map.panTo([lat, lng], { animate: false });
+
+        if (progress < 1) {
+            animationFrameId = requestAnimationFrame(animateMarker);
+        }
+    }
+}
+
 async function fetchISSPosition() {
     try {
         const response = await fetch(ISS_API_URL);
@@ -97,9 +122,25 @@ async function fetchISSPosition() {
         const vel = data.velocity;
         const visibility = data.visibility;
 
-        // Update Map Marker
-        issMarker.setLatLng([lat, lng]);
-        map.setView([lat, lng], map.getZoom());
+        // Update Map Marker & Center smoothly
+        if (currentLat === null) {
+            currentLat = lat;
+            currentLng = lng;
+            issMarker.setLatLng([lat, lng]);
+            map.setView([lat, lng], map.getZoom());
+        } else {
+            // Update current to the previous target (where it should be now)
+            currentLat = targetLat !== null ? targetLat : currentLat;
+            currentLng = targetLng !== null ? targetLng : currentLng;
+            
+            // Set new target
+            targetLat = lat;
+            targetLng = lng;
+            
+            lastUpdateTime = performance.now();
+            if(animationFrameId) cancelAnimationFrame(animationFrameId);
+            animationFrameId = requestAnimationFrame(animateMarker);
+        }
 
         // Update UI
         document.getElementById('overlay-lat').textContent = lat.toFixed(4);
